@@ -207,6 +207,18 @@ public class TextPropertyData : PropertyData<FString>
     /// <summary>The source string for this FText. In the Unreal Engine, this is also known as SourceString.</summary>
     [JsonProperty]
     public FString CultureInvariantString = null;
+    /// <summary>Developer notes giving translators context on this text. Editor-only, added in UE 5.8.</summary>
+    [JsonProperty]
+    public FString DevNotes = null;
+
+    /// <summary>FFortniteMainBranchObjectVersion::AddDevNotesToFText (UE 5.8)</summary>
+    private const int AddDevNotesToFTextVersion = 260;
+
+    /// <summary>Whether the asset serializes developer notes alongside localizable text.</summary>
+    internal static bool HasDevNotes(UAsset asset)
+    {
+        return !asset.IsFilterEditorOnly && (int)asset.GetCustomVersion<FFortniteMainBranchObjectVersion>() >= AddDevNotesToFTextVersion;
+    }
 
     // OrderedFormat
     [JsonProperty]
@@ -284,6 +296,7 @@ public class TextPropertyData : PropertyData<FString>
                     Namespace = reader.ReadFString();
                     Value = reader.ReadFString(); // Key
                     CultureInvariantString = reader.ReadFString(); // SourceString
+                    if (HasDevNotes(reader.Asset)) DevNotes = reader.ReadFString();
                     break;
                 case TextHistoryType.StringTableEntry:
                     TableId = reader.ReadFName();
@@ -380,6 +393,7 @@ public class TextPropertyData : PropertyData<FString>
                     writer.Write(Namespace);
                     writer.Write(Value);
                     writer.Write(CultureInvariantString);
+                    if (HasDevNotes(writer.Asset)) writer.Write(DevNotes);
                     break;
                 case TextHistoryType.StringTableEntry:
                     writer.Write(TableId);

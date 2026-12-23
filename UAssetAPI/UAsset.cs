@@ -2065,6 +2065,7 @@ namespace UAssetAPI
                         var siteDescription = reader.ReadFString();
                         var isEditorOnly = reader.ReadBooleanInt();
                         var isOptional = reader.ReadBooleanInt();
+                        var devNotes = TextPropertyData.HasDevNotes(this) ? reader.ReadFString() : null;
                         var infoMetaData = reader.ReadLocMetadataObject();
                         var keyMetaData = reader.ReadLocMetadataObject();
 
@@ -2074,6 +2075,7 @@ namespace UAssetAPI
                             SiteDescription = siteDescription,
                             IsEditorOnly = isEditorOnly,
                             IsOptional = isOptional,
+                            DevNotes = devNotes,
                             InfoMetaData = infoMetaData,
                             KeyMetaData = keyMetaData
                         };
@@ -2739,6 +2741,7 @@ namespace UAssetAPI
                             writer.Write(context.SiteDescription);
                             writer.WriteBooleanInt(context.IsEditorOnly);
                             writer.WriteBooleanInt(context.IsOptional);
+                            if (TextPropertyData.HasDevNotes(this)) writer.Write(context.DevNotes);
                             writer.Write(context.InfoMetaData);
                             writer.Write(context.KeyMetaData);
                         }
